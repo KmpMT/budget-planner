@@ -6,6 +6,11 @@
     "dev": "netlify dev"
   },
   "dependencies": {
-    "mongodb": "^6.21.0"
+    "apollo-server-express": "^3.13.0",
+    "apollo-server-lambda": "^3.13.0",
+    "express": "^5.2.1",
+    "graphql": "^16.13.2",
+    "mongodb": "^6.21.0",
+    "serverless-http": "^4.0.0"
   }
 }

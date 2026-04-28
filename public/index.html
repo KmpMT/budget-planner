@@ -9,614 +9,319 @@
   <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
     :root {
-      --bg: #f4f6fb;
-      --surface: #ffffff;
-      --surface2: #f0f2f8;
-      --border: #e2e6f0;
-      --primary: #4f6ef7;
-      --primary-dark: #3a57d4;
-      --danger: #e84646;
-      --success: #22c55e;
-      --warning: #f59e0b;
-      --text: #1e2130;
-      --muted: #7a869a;
-      --radius: 12px;
-      --shadow: 0 2px 12px rgba(0,0,0,0.07);
+      --bg: #f4f6fb; --surface: #ffffff; --surface2: #f0f2f8; --border: #e2e6f0;
+      --primary: #4f6ef7; --primary-dark: #3a57d4; --danger: #e84646;
+      --success: #22c55e; --text: #1e2130; --muted: #7a869a;
+      --radius: 12px; --shadow: 0 2px 12px rgba(0,0,0,0.07);
     }
-
     body { font-family: 'Segoe UI', system-ui, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
-
-    /* ── Layout ── */
     header { background: var(--surface); border-bottom: 1px solid var(--border); padding: 0 32px; height: 60px; display: flex; align-items: center; justify-content: space-between; box-shadow: var(--shadow); position: sticky; top: 0; z-index: 10; }
     header h1 { font-size: 1.2rem; font-weight: 700; color: var(--primary); display: flex; align-items: center; gap: 8px; }
     .container { max-width: 900px; margin: 0 auto; padding: 32px 16px; }
-
-    /* ── Buttons ── */
     .btn { display: inline-flex; align-items: center; gap: 6px; padding: 8px 18px; border-radius: 8px; border: none; cursor: pointer; font-size: 0.9rem; font-weight: 600; transition: all 0.15s; }
-    .btn-primary { background: var(--primary); color: #fff; }
-    .btn-primary:hover { background: var(--primary-dark); }
-    .btn-danger { background: var(--danger); color: #fff; }
-    .btn-danger:hover { background: #c73333; }
-    .btn-ghost { background: transparent; color: var(--primary); border: 1.5px solid var(--primary); }
-    .btn-ghost:hover { background: var(--primary); color: #fff; }
-    .btn-sm { padding: 5px 12px; font-size: 0.8rem; }
-    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
-
-    /* ── Cards ── */
+    .btn-primary { background: var(--primary); color: #fff; } .btn-primary:hover { background: var(--primary-dark); }
+    .btn-danger { background: var(--danger); color: #fff; } .btn-danger:hover { background: #c73333; }
+    .btn-ghost { background: transparent; color: var(--primary); border: 1.5px solid var(--primary); } .btn-ghost:hover { background: var(--primary); color: #fff; }
+    .btn-sm { padding: 5px 12px; font-size: 0.8rem; } .btn:disabled { opacity: 0.5; cursor: not-allowed; }
     .card { background: var(--surface); border-radius: var(--radius); border: 1px solid var(--border); box-shadow: var(--shadow); padding: 24px; margin-bottom: 16px; }
     .card-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 16px; }
-    .card-title { font-size: 1.05rem; font-weight: 700; }
-    .card-meta { font-size: 0.8rem; color: var(--muted); margin-top: 4px; }
-
-    /* ── Progress bar ── */
-    .progress-wrap { margin: 12px 0 4px; }
-    .progress-bar { height: 8px; background: var(--surface2); border-radius: 99px; overflow: hidden; }
+    .card-title { font-size: 1.05rem; font-weight: 700; } .card-meta { font-size: 0.8rem; color: var(--muted); margin-top: 4px; }
+    .progress-bar { height: 8px; background: var(--surface2); border-radius: 99px; overflow: hidden; margin: 12px 0 4px; }
     .progress-fill { height: 100%; border-radius: 99px; transition: width 0.4s; }
-    .progress-labels { display: flex; justify-content: space-between; font-size: 0.78rem; color: var(--muted); margin-top: 4px; }
-
-    /* ── Stats row ── */
+    .progress-labels { display: flex; justify-content: space-between; font-size: 0.78rem; color: var(--muted); }
     .stats-row { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 8px; }
     .stat { flex: 1; min-width: 120px; background: var(--surface2); border-radius: 8px; padding: 12px 16px; }
-    .stat-label { font-size: 0.75rem; color: var(--muted); margin-bottom: 4px; }
-    .stat-value { font-size: 1.25rem; font-weight: 700; }
-
-    /* ── Category badge ── */
+    .stat-label { font-size: 0.75rem; color: var(--muted); margin-bottom: 4px; } .stat-value { font-size: 1.25rem; font-weight: 700; }
     .badge { display: inline-block; padding: 2px 10px; border-radius: 99px; font-size: 0.74rem; font-weight: 600; }
-
-    /* ── Search / filter bar ── */
     .toolbar { display: flex; gap: 10px; margin-bottom: 24px; flex-wrap: wrap; align-items: center; }
     .input { padding: 8px 12px; border-radius: 8px; border: 1.5px solid var(--border); background: var(--surface); font-size: 0.9rem; color: var(--text); outline: none; transition: border 0.15s; }
-    .input:focus { border-color: var(--primary); }
-    .input-sm { padding: 5px 10px; font-size: 0.85rem; }
-    select.input { cursor: pointer; }
-
-    /* ── Expense list ── */
+    .input:focus { border-color: var(--primary); } .input-sm { padding: 5px 10px; font-size: 0.85rem; } select.input { cursor: pointer; }
     .expense-row { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--border); }
     .expense-row:last-child { border-bottom: none; }
-    .expense-info { flex: 1; }
-    .expense-title { font-weight: 600; font-size: 0.92rem; }
-    .expense-sub { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
-    .expense-amount { font-weight: 700; font-size: 1rem; white-space: nowrap; }
-    .expense-actions { display: flex; gap: 6px; }
-
-    /* ── Modal ── */
+    .expense-info { flex: 1; } .expense-title { font-weight: 600; font-size: 0.92rem; } .expense-sub { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
+    .expense-amount { font-weight: 700; font-size: 1rem; white-space: nowrap; } .expense-actions { display: flex; gap: 6px; }
     .overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.4); display: flex; align-items: center; justify-content: center; z-index: 100; padding: 16px; }
     .modal { background: var(--surface); border-radius: var(--radius); padding: 28px; width: 100%; max-width: 440px; box-shadow: 0 8px 40px rgba(0,0,0,0.18); }
     .modal h2 { font-size: 1.1rem; margin-bottom: 20px; }
-    .form-group { margin-bottom: 14px; }
-    .form-group label { display: block; font-size: 0.82rem; font-weight: 600; color: var(--muted); margin-bottom: 5px; text-transform: uppercase; letter-spacing: 0.04em; }
-    .form-group .input { width: 100%; }
-    .form-row { display: flex; gap: 10px; }
-    .form-row .form-group { flex: 1; }
+    .form-group { margin-bottom: 14px; } .form-group label { display: block; font-size: 0.82rem; font-weight: 600; color: var(--muted); margin-bottom: 5px; text-transform: uppercase; letter-spacing: 0.04em; }
+    .form-group .input { width: 100%; } .form-row { display: flex; gap: 10px; } .form-row .form-group { flex: 1; }
     .modal-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 20px; }
-
-    /* ── Back link ── */
-    .back-btn { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); font-size: 0.9rem; cursor: pointer; margin-bottom: 24px; font-weight: 600; transition: color 0.15s; }
+    .back-btn { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); font-size: 0.9rem; cursor: pointer; margin-bottom: 24px; font-weight: 600; }
     .back-btn:hover { color: var(--primary); }
-
-    /* ── Error / empty ── */
     .alert { padding: 12px 16px; border-radius: 8px; font-size: 0.87rem; margin-bottom: 16px; }
     .alert-error { background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; }
-    .alert-success { background: #f0fdf4; color: #15803d; border: 1px solid #bbf7d0; }
-    .empty { text-align: center; padding: 48px 16px; color: var(--muted); }
-    .empty-icon { font-size: 2.5rem; margin-bottom: 10px; }
+    .empty { text-align: center; padding: 48px 16px; color: var(--muted); } .empty-icon { font-size: 2.5rem; margin-bottom: 10px; }
     .loading { text-align: center; padding: 40px; color: var(--muted); }
-
-    /* ── Pagination ── */
     .pagination { display: flex; gap: 8px; justify-content: center; margin-top: 24px; }
+    .gql-badge { font-size: 0.68rem; background: #e040fb22; color: #9c27b0; border: 1px solid #ce93d8; border-radius: 99px; padding: 2px 8px; font-weight: 700; }
   </style>
 </head>
 <body>
 <div id="root"></div>
 <script type="text/babel">
-  // ── Change this to your deployed Netlify URL ──────────────────────────────
-  const API_BASE = window.location.hostname === "localhost"
-    ? "http://localhost:8888/.netlify/functions"
-    : "https://YOUR-NETLIFY-APP.netlify.app/.netlify/functions";
+  // ── GraphQL endpoint (update after Netlify deploy) ────────────────────────
+  const GQL_URL = window.location.hostname === "localhost"
+    ? "http://localhost:8888/.netlify/functions/graphql"
+    : "https://YOUR-NETLIFY-APP.netlify.app/.netlify/functions/graphql";
+
+  // ── GraphQL fetch helper ──────────────────────────────────────────────────
+  async function gql(query, variables = {}) {
+    const res = await fetch(GQL_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ query, variables }),
+    });
+    const json = await res.json();
+    if (json.errors) throw new Error(json.errors.map(e => e.message).join(", "));
+    return json.data;
+  }
+
+  // ── Queries & Mutations ───────────────────────────────────────────────────
+  const Q = {
+    BUDGETS: `query GetBudgets($search:String,$sortField:String,$sortOrder:String,$skip:Int,$take:Int){
+      budgets(search:$search,sortField:$sortField,sortOrder:$sortOrder,skip:$skip,take:$take){
+        total budgets{_id name description totalAmount currency}}}`,
+
+    BUDGET: `query GetBudget($id:ID!){
+      budget(id:$id){_id name description totalAmount currency spent remaining expenseCount}}`,
+
+    EXPENSES: `query GetExpenses($budgetId:ID,$category:String,$sortOrder:String,$skip:Int,$take:Int){
+      expenses(budgetId:$budgetId,category:$category,sortField:"date",sortOrder:$sortOrder,skip:$skip,take:$take){
+        total expenses{_id title amount category date note budgetId}}}`,
+
+    CREATE_BUDGET: `mutation($name:String!,$description:String,$totalAmount:Float!,$currency:String){
+      createBudget(name:$name,description:$description,totalAmount:$totalAmount,currency:$currency){_id}}`,
+
+    UPDATE_BUDGET: `mutation($id:ID!,$name:String,$description:String,$totalAmount:Float,$currency:String){
+      updateBudget(id:$id,name:$name,description:$description,totalAmount:$totalAmount,currency:$currency){_id}}`,
+
+    DELETE_BUDGET: `mutation($id:ID!){deleteBudget(id:$id)}`,
+
+    CREATE_EXPENSE: `mutation($budgetId:ID!,$title:String!,$amount:Float!,$category:String,$date:String,$note:String){
+      createExpense(budgetId:$budgetId,title:$title,amount:$amount,category:$category,date:$date,note:$note){_id}}`,
+
+    UPDATE_EXPENSE: `mutation($id:ID!,$title:String,$amount:Float,$category:String,$date:String,$note:String){
+      updateExpense(id:$id,title:$title,amount:$amount,category:$category,date:$date,note:$note){_id}}`,
+
+    DELETE_EXPENSE: `mutation($id:ID!){deleteExpense(id:$id)}`,
+  };
 
   // ── Helpers ───────────────────────────────────────────────────────────────
-  const api = {
-    get:    (path) => fetch(`${API_BASE}${path}`).then(r => r.json()),
-    post:   (path, body) => fetch(`${API_BASE}${path}`, { method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(body) }).then(r => r.json()),
-    put:    (path, body) => fetch(`${API_BASE}${path}`, { method:"PUT",  headers:{"Content-Type":"application/json"}, body:JSON.stringify(body) }).then(r => r.json()),
-    delete: (path)       => fetch(`${API_BASE}${path}`, { method:"DELETE" }).then(r => r.json()),
-  };
-
-  const CATEGORY_COLORS = {
-    Food:"#f97316", Transport:"#3b82f6", Housing:"#8b5cf6",
-    Entertainment:"#ec4899", Health:"#22c55e", Shopping:"#f59e0b",
-    Education:"#06b6d4", Other:"#6b7280",
-  };
+  const CATEGORY_COLORS = { Food:"#f97316",Transport:"#3b82f6",Housing:"#8b5cf6",Entertainment:"#ec4899",Health:"#22c55e",Shopping:"#f59e0b",Education:"#06b6d4",Other:"#6b7280" };
   const CATEGORIES = Object.keys(CATEGORY_COLORS);
-
   const fmt = (n, cur="PLN") => `${Number(n).toFixed(2)} ${cur}`;
-  const pct = (spent, total) => total > 0 ? Math.min(100, (spent/total)*100) : 0;
-  const progressColor = (p) => p >= 100 ? "#e84646" : p >= 75 ? "#f59e0b" : "#22c55e";
-  const fmtDate = (d) => d ? new Date(d).toLocaleDateString("en-GB") : "";
-
-  // ── Components ────────────────────────────────────────────────────────────
+  const pct = (s, t) => t > 0 ? Math.min(100,(s/t)*100) : 0;
+  const progressColor = p => p>=100?"#e84646":p>=75?"#f59e0b":"#22c55e";
+  const fmtDate = d => d ? new Date(d).toLocaleDateString("en-GB") : "";
   const { useState, useEffect, useCallback } = React;
 
-  // Modal wrapper
   function Modal({ title, onClose, children }) {
     return (
-      <div className="overlay" onClick={e => e.target === e.currentTarget && onClose()}>
-        <div className="modal">
-          <h2>{title}</h2>
-          {children}
-        </div>
+      <div className="overlay" onClick={e=>e.target===e.currentTarget&&onClose()}>
+        <div className="modal"><h2>{title}</h2>{children}</div>
       </div>
     );
   }
 
-  // Budget form (create or edit)
-  function BudgetForm({ initial = {}, onSave, onClose }) {
-    const [form, setForm] = useState({
-      name: initial.name || "",
-      description: initial.description || "",
-      totalAmount: initial.totalAmount ?? "",
-      currency: initial.currency || "PLN",
-    });
-    const [saving, setSaving] = useState(false);
-    const [err, setErr] = useState("");
-
-    const set = (k, v) => setForm(f => ({ ...f, [k]: v }));
-
-    async function handleSave() {
-      setSaving(true); setErr("");
-      try { await onSave(form); onClose(); }
-      catch(e) { setErr(e.message); }
-      finally { setSaving(false); }
-    }
-
-    return (
-      <>
-        {err && <div className="alert alert-error">{err}</div>}
-        <div className="form-group">
-          <label>Name *</label>
-          <input className="input" value={form.name} onChange={e=>set("name",e.target.value)} placeholder="e.g. July Holiday" />
-        </div>
-        <div className="form-group">
-          <label>Description</label>
-          <input className="input" value={form.description} onChange={e=>set("description",e.target.value)} placeholder="Optional description" />
-        </div>
-        <div className="form-row">
-          <div className="form-group">
-            <label>Total Amount *</label>
-            <input className="input" type="number" min="0" value={form.totalAmount} onChange={e=>set("totalAmount",e.target.value)} placeholder="0.00" />
-          </div>
-          <div className="form-group">
-            <label>Currency</label>
-            <select className="input" value={form.currency} onChange={e=>set("currency",e.target.value)}>
-              {["PLN","EUR","USD","GBP"].map(c=><option key={c}>{c}</option>)}
-            </select>
-          </div>
-        </div>
-        <div className="modal-actions">
-          <button className="btn btn-ghost" onClick={onClose}>Cancel</button>
-          <button className="btn btn-primary" onClick={handleSave} disabled={saving}>
-            {saving ? "Saving…" : "Save"}
-          </button>
-        </div>
-      </>
-    );
+  function BudgetForm({ initial={}, onSave, onClose }) {
+    const [form, setForm] = useState({ name:initial.name||"", description:initial.description||"", totalAmount:initial.totalAmount??"", currency:initial.currency||"PLN" });
+    const [saving,setSaving]=useState(false); const [err,setErr]=useState("");
+    const set=(k,v)=>setForm(f=>({...f,[k]:v}));
+    async function handleSave(){setSaving(true);setErr("");try{await onSave(form);onClose();}catch(e){setErr(e.message);}finally{setSaving(false);}}
+    return(<>
+      {err&&<div className="alert alert-error">{err}</div>}
+      <div className="form-group"><label>Name *</label><input className="input" value={form.name} onChange={e=>set("name",e.target.value)} placeholder="e.g. July Holiday"/></div>
+      <div className="form-group"><label>Description</label><input className="input" value={form.description} onChange={e=>set("description",e.target.value)} placeholder="Optional"/></div>
+      <div className="form-row">
+        <div className="form-group"><label>Total Amount *</label><input className="input" type="number" min="0" value={form.totalAmount} onChange={e=>set("totalAmount",e.target.value)} placeholder="0.00"/></div>
+        <div className="form-group"><label>Currency</label><select className="input" value={form.currency} onChange={e=>set("currency",e.target.value)}>{["PLN","EUR","USD","GBP"].map(c=><option key={c}>{c}</option>)}</select></div>
+      </div>
+      <div className="modal-actions"><button className="btn btn-ghost" onClick={onClose}>Cancel</button><button className="btn btn-primary" onClick={handleSave} disabled={saving}>{saving?"Saving…":"Save"}</button></div>
+    </>);
   }
 
-  // Expense form (create or edit)
-  function ExpenseForm({ budgetId, initial = {}, onSave, onClose }) {
-    const today = new Date().toISOString().slice(0,10);
-    const [form, setForm] = useState({
-      title: initial.title || "",
-      amount: initial.amount ?? "",
-      category: initial.category || "Other",
-      date: initial.date ? new Date(initial.date).toISOString().slice(0,10) : today,
-      note: initial.note || "",
-    });
-    const [saving, setSaving] = useState(false);
-    const [err, setErr] = useState("");
-
-    const set = (k, v) => setForm(f => ({ ...f, [k]: v }));
-
-    async function handleSave() {
-      setSaving(true); setErr("");
-      try { await onSave({ ...form, budgetId }); onClose(); }
-      catch(e) { setErr(e.message); }
-      finally { setSaving(false); }
-    }
-
-    return (
-      <>
-        {err && <div className="alert alert-error">{err}</div>}
-        <div className="form-group">
-          <label>Title *</label>
-          <input className="input" value={form.title} onChange={e=>set("title",e.target.value)} placeholder="e.g. Groceries" />
-        </div>
-        <div className="form-row">
-          <div className="form-group">
-            <label>Amount *</label>
-            <input className="input" type="number" min="0.01" step="0.01" value={form.amount} onChange={e=>set("amount",e.target.value)} placeholder="0.00" />
-          </div>
-          <div className="form-group">
-            <label>Category</label>
-            <select className="input" value={form.category} onChange={e=>set("category",e.target.value)}>
-              {CATEGORIES.map(c=><option key={c}>{c}</option>)}
-            </select>
-          </div>
-        </div>
-        <div className="form-row">
-          <div className="form-group">
-            <label>Date</label>
-            <input className="input" type="date" value={form.date} onChange={e=>set("date",e.target.value)} />
-          </div>
-        </div>
-        <div className="form-group">
-          <label>Note</label>
-          <input className="input" value={form.note} onChange={e=>set("note",e.target.value)} placeholder="Optional note" />
-        </div>
-        <div className="modal-actions">
-          <button className="btn btn-ghost" onClick={onClose}>Cancel</button>
-          <button className="btn btn-primary" onClick={handleSave} disabled={saving}>
-            {saving ? "Saving…" : "Save"}
-          </button>
-        </div>
-      </>
-    );
+  function ExpenseForm({ budgetId, initial={}, onSave, onClose }) {
+    const today=new Date().toISOString().slice(0,10);
+    const [form,setForm]=useState({title:initial.title||"",amount:initial.amount??"",category:initial.category||"Other",date:initial.date?new Date(initial.date).toISOString().slice(0,10):today,note:initial.note||""});
+    const [saving,setSaving]=useState(false); const [err,setErr]=useState("");
+    const set=(k,v)=>setForm(f=>({...f,[k]:v}));
+    async function handleSave(){setSaving(true);setErr("");try{await onSave({...form,budgetId});onClose();}catch(e){setErr(e.message);}finally{setSaving(false);}}
+    return(<>
+      {err&&<div className="alert alert-error">{err}</div>}
+      <div className="form-group"><label>Title *</label><input className="input" value={form.title} onChange={e=>set("title",e.target.value)} placeholder="e.g. Groceries"/></div>
+      <div className="form-row">
+        <div className="form-group"><label>Amount *</label><input className="input" type="number" min="0.01" step="0.01" value={form.amount} onChange={e=>set("amount",e.target.value)} placeholder="0.00"/></div>
+        <div className="form-group"><label>Category</label><select className="input" value={form.category} onChange={e=>set("category",e.target.value)}>{CATEGORIES.map(c=><option key={c}>{c}</option>)}</select></div>
+      </div>
+      <div className="form-group"><label>Date</label><input className="input" type="date" value={form.date} onChange={e=>set("date",e.target.value)}/></div>
+      <div className="form-group"><label>Note</label><input className="input" value={form.note} onChange={e=>set("note",e.target.value)} placeholder="Optional"/></div>
+      <div className="modal-actions"><button className="btn btn-ghost" onClick={onClose}>Cancel</button><button className="btn btn-primary" onClick={handleSave} disabled={saving}>{saving?"Saving…":"Save"}</button></div>
+    </>);
   }
 
-  // Single budget card on the list page
   function BudgetCard({ budget, onOpen, onEdit, onDelete }) {
-    const spent = budget.spent || 0;
-    const p = pct(spent, budget.totalAmount);
-    return (
+    const p=pct(budget.spent||0,budget.totalAmount);
+    return(
       <div className="card" style={{cursor:"pointer"}} onClick={()=>onOpen(budget._id)}>
         <div className="card-header">
-          <div>
-            <div className="card-title">{budget.name}</div>
-            {budget.description && <div className="card-meta">{budget.description}</div>}
-          </div>
+          <div><div className="card-title">{budget.name}</div>{budget.description&&<div className="card-meta">{budget.description}</div>}</div>
           <div style={{display:"flex",gap:8}} onClick={e=>e.stopPropagation()}>
             <button className="btn btn-ghost btn-sm" onClick={()=>onEdit(budget)}>Edit</button>
             <button className="btn btn-danger btn-sm" onClick={()=>onDelete(budget)}>Delete</button>
           </div>
         </div>
-        <div className="progress-wrap">
-          <div className="progress-bar">
-            <div className="progress-fill" style={{width:`${p}%`, background:progressColor(p)}} />
-          </div>
-          <div className="progress-labels">
-            <span>Spent: {fmt(spent, budget.currency)}</span>
-            <span>Total: {fmt(budget.totalAmount, budget.currency)}</span>
-          </div>
-        </div>
+        <div className="progress-bar"><div className="progress-fill" style={{width:`${p}%`,background:progressColor(p)}}/></div>
+        <div className="progress-labels"><span>Spent: {fmt(budget.spent||0,budget.currency)}</span><span>Total: {fmt(budget.totalAmount,budget.currency)}</span></div>
         <div style={{fontSize:"0.8rem",color:p>=100?"var(--danger)":"var(--muted)",marginTop:6,fontWeight:600}}>
-          {p >= 100 ? "⚠️ Over budget!" : `${fmt(budget.totalAmount - spent, budget.currency)} remaining`}
+          {p>=100?"⚠️ Over budget!":fmt(budget.totalAmount-(budget.spent||0),budget.currency)+" remaining"}
         </div>
       </div>
     );
   }
 
-  // ── Budget List Page ──────────────────────────────────────────────────────
   function BudgetListPage({ onOpenBudget }) {
-    const [budgets, setBudgets] = useState([]);
-    const [total, setTotal]     = useState(0);
-    const [loading, setLoading] = useState(true);
-    const [error, setError]     = useState("");
-    const [search, setSearch]   = useState("");
-    const [sortField, setSortField] = useState("createdAt");
-    const [sortOrder, setSortOrder] = useState("desc");
-    const [skip, setSkip]       = useState(0);
-    const TAKE = 10;
+    const [budgets,setBudgets]=useState([]); const [total,setTotal]=useState(0);
+    const [loading,setLoading]=useState(true); const [error,setError]=useState("");
+    const [search,setSearch]=useState(""); const [sortField,setSortField]=useState("createdAt"); const [sortOrder,setSortOrder]=useState("desc"); const [skip,setSkip]=useState(0);
+    const [showCreate,setShowCreate]=useState(false); const [editBudget,setEditBudget]=useState(null); const [confirmDel,setConfirmDel]=useState(null);
+    const TAKE=10;
 
-    const [showCreate, setShowCreate]   = useState(false);
-    const [editBudget, setEditBudget]   = useState(null);
-    const [confirmDel, setConfirmDel]   = useState(null);
-
-    const load = useCallback(async () => {
-      setLoading(true); setError("");
-      try {
-        const qs = new URLSearchParams({ search, sortField, sortOrder, skip, take: TAKE }).toString();
-        const data = await api.get(`/budgets?${qs}`);
-        if (data.error) throw new Error(data.error);
-        // Enrich with spending info
-        const enriched = await Promise.all(data.budgets.map(async b => {
-          const d = await api.get(`/budget?id=${b._id}`);
-          return { ...b, spent: d.spent || 0 };
+    const load=useCallback(async()=>{
+      setLoading(true);setError("");
+      try{
+        const data=await gql(Q.BUDGETS,{search,sortField,sortOrder,skip,take:TAKE});
+        const enriched=await Promise.all(data.budgets.budgets.map(async b=>{
+          const d=await gql(Q.BUDGET,{id:b._id});
+          return{...b,spent:d.budget.spent||0};
         }));
-        setBudgets(enriched);
-        setTotal(data.total);
-      } catch(e) { setError(e.message); }
-      finally { setLoading(false); }
-    }, [search, sortField, sortOrder, skip]);
+        setBudgets(enriched);setTotal(data.budgets.total);
+      }catch(e){setError(e.message);}finally{setLoading(false);}
+    },[search,sortField,sortOrder,skip]);
 
-    useEffect(() => { load(); }, [load]);
+    useEffect(()=>{load();},[load]);
 
-    async function handleCreate(form) {
-      const res = await api.post("/budgets", form);
-      if (res.error) throw new Error(res.error);
-      load();
-    }
-    async function handleEdit(form) {
-      const res = await api.put(`/budget?id=${editBudget._id}`, form);
-      if (res.error) throw new Error(res.error);
-      load();
-    }
-    async function handleDelete() {
-      const res = await api.delete(`/budget?id=${confirmDel._id}`);
-      if (res.error) throw new Error(res.error);
-      setConfirmDel(null); load();
-    }
+    async function handleCreate(form){await gql(Q.CREATE_BUDGET,{...form,totalAmount:Number(form.totalAmount)});load();}
+    async function handleEdit(form){await gql(Q.UPDATE_BUDGET,{id:editBudget._id,...form,totalAmount:Number(form.totalAmount)});load();}
+    async function handleDelete(){await gql(Q.DELETE_BUDGET,{id:confirmDel._id});setConfirmDel(null);load();}
 
-    const pages = Math.ceil(total / TAKE);
-    const page  = Math.floor(skip / TAKE);
-
-    return (
-      <>
-        <div className="toolbar">
-          <input className="input" style={{flex:1, minWidth:180}} placeholder="🔍 Search budgets…" value={search} onChange={e=>{setSearch(e.target.value);setSkip(0);}} />
-          <select className="input" value={sortField} onChange={e=>setSortField(e.target.value)}>
-            <option value="createdAt">Sort: Date</option>
-            <option value="name">Sort: Name</option>
-            <option value="totalAmount">Sort: Amount</option>
-          </select>
-          <select className="input" value={sortOrder} onChange={e=>setSortOrder(e.target.value)}>
-            <option value="desc">↓ Desc</option>
-            <option value="asc">↑ Asc</option>
-          </select>
-          <button className="btn btn-primary" onClick={()=>setShowCreate(true)}>+ New Budget</button>
-        </div>
-
-        {error && <div className="alert alert-error">{error}</div>}
-        {loading && <div className="loading">Loading…</div>}
-        {!loading && budgets.length === 0 && (
-          <div className="empty"><div className="empty-icon">💰</div><p>No budgets yet. Create your first one!</p></div>
-        )}
-        {budgets.map(b => (
-          <BudgetCard key={b._id} budget={b}
-            onOpen={onOpenBudget}
-            onEdit={b => setEditBudget(b)}
-            onDelete={b => setConfirmDel(b)}
-          />
-        ))}
-
-        {pages > 1 && (
-          <div className="pagination">
-            <button className="btn btn-ghost btn-sm" disabled={page===0} onClick={()=>setSkip(s=>s-TAKE)}>← Prev</button>
-            <span style={{alignSelf:"center",fontSize:"0.85rem",color:"var(--muted)"}}>Page {page+1}/{pages}</span>
-            <button className="btn btn-ghost btn-sm" disabled={page>=pages-1} onClick={()=>setSkip(s=>s+TAKE)}>Next →</button>
-          </div>
-        )}
-
-        {showCreate && (
-          <Modal title="New Budget" onClose={()=>setShowCreate(false)}>
-            <BudgetForm onSave={handleCreate} onClose={()=>setShowCreate(false)} />
-          </Modal>
-        )}
-        {editBudget && (
-          <Modal title="Edit Budget" onClose={()=>setEditBudget(null)}>
-            <BudgetForm initial={editBudget} onSave={handleEdit} onClose={()=>setEditBudget(null)} />
-          </Modal>
-        )}
-        {confirmDel && (
-          <Modal title="Delete Budget?" onClose={()=>setConfirmDel(null)}>
-            <p style={{marginBottom:16,color:"var(--muted)"}}>
-              This will permanently delete <strong>{confirmDel.name}</strong> and all its expenses.
-            </p>
-            <div className="modal-actions">
-              <button className="btn btn-ghost" onClick={()=>setConfirmDel(null)}>Cancel</button>
-              <button className="btn btn-danger" onClick={handleDelete}>Yes, Delete</button>
-            </div>
-          </Modal>
-        )}
-      </>
-    );
+    const pages=Math.ceil(total/TAKE); const page=Math.floor(skip/TAKE);
+    return(<>
+      <div className="toolbar">
+        <input className="input" style={{flex:1,minWidth:180}} placeholder="🔍 Search budgets…" value={search} onChange={e=>{setSearch(e.target.value);setSkip(0);}}/>
+        <select className="input" value={sortField} onChange={e=>setSortField(e.target.value)}><option value="createdAt">Sort: Date</option><option value="name">Sort: Name</option><option value="totalAmount">Sort: Amount</option></select>
+        <select className="input" value={sortOrder} onChange={e=>setSortOrder(e.target.value)}><option value="desc">↓ Desc</option><option value="asc">↑ Asc</option></select>
+        <button className="btn btn-primary" onClick={()=>setShowCreate(true)}>+ New Budget</button>
+      </div>
+      {error&&<div className="alert alert-error">{error}</div>}
+      {loading&&<div className="loading">Loading…</div>}
+      {!loading&&budgets.length===0&&<div className="empty"><div className="empty-icon">💰</div><p>No budgets yet. Create your first one!</p></div>}
+      {budgets.map(b=><BudgetCard key={b._id} budget={b} onOpen={onOpenBudget} onEdit={b=>setEditBudget(b)} onDelete={b=>setConfirmDel(b)}/>)}
+      {pages>1&&<div className="pagination">
+        <button className="btn btn-ghost btn-sm" disabled={page===0} onClick={()=>setSkip(s=>s-TAKE)}>← Prev</button>
+        <span style={{alignSelf:"center",fontSize:"0.85rem",color:"var(--muted)"}}>Page {page+1}/{pages}</span>
+        <button className="btn btn-ghost btn-sm" disabled={page>=pages-1} onClick={()=>setSkip(s=>s+TAKE)}>Next →</button>
+      </div>}
+      {showCreate&&<Modal title="New Budget" onClose={()=>setShowCreate(false)}><BudgetForm onSave={handleCreate} onClose={()=>setShowCreate(false)}/></Modal>}
+      {editBudget&&<Modal title="Edit Budget" onClose={()=>setEditBudget(null)}><BudgetForm initial={editBudget} onSave={handleEdit} onClose={()=>setEditBudget(null)}/></Modal>}
+      {confirmDel&&<Modal title="Delete Budget?" onClose={()=>setConfirmDel(null)}>
+        <p style={{marginBottom:16,color:"var(--muted)"}}>Delete <strong>{confirmDel.name}</strong> and all its expenses?</p>
+        <div className="modal-actions"><button className="btn btn-ghost" onClick={()=>setConfirmDel(null)}>Cancel</button><button className="btn btn-danger" onClick={handleDelete}>Yes, Delete</button></div>
+      </Modal>}
+    </>);
   }
 
-  // ── Budget Detail Page ────────────────────────────────────────────────────
   function BudgetDetailPage({ budgetId, onBack }) {
-    const [budget, setBudget]     = useState(null);
-    const [expenses, setExpenses] = useState([]);
-    const [total, setTotal]       = useState(0);
-    const [loading, setLoading]   = useState(true);
-    const [error, setError]       = useState("");
-    const [category, setCategory] = useState("");
-    const [sortOrder, setSortOrder] = useState("desc");
-    const [skip, setSkip]         = useState(0);
-    const TAKE = 15;
+    const [budget,setBudget]=useState(null); const [expenses,setExpenses]=useState([]); const [total,setTotal]=useState(0);
+    const [loading,setLoading]=useState(true); const [error,setError]=useState("");
+    const [category,setCategory]=useState(""); const [sortOrder,setSortOrder]=useState("desc"); const [skip,setSkip]=useState(0);
+    const [showAdd,setShowAdd]=useState(false); const [editExp,setEditExp]=useState(null); const [confirmDel,setConfirmDel]=useState(null);
+    const TAKE=15;
 
-    const [showAdd, setShowAdd]       = useState(false);
-    const [editExp, setEditExp]       = useState(null);
-    const [confirmDel, setConfirmDel] = useState(null);
+    const load=useCallback(async()=>{
+      setLoading(true);setError("");
+      try{
+        const [bData,eData]=await Promise.all([
+          gql(Q.BUDGET,{id:budgetId}),
+          gql(Q.EXPENSES,{budgetId,category:category||undefined,sortOrder,skip,take:TAKE}),
+        ]);
+        setBudget(bData.budget);setExpenses(eData.expenses.expenses);setTotal(eData.expenses.total);
+      }catch(e){setError(e.message);}finally{setLoading(false);}
+    },[budgetId,category,sortOrder,skip]);
 
-    const loadBudget = useCallback(async () => {
-      const d = await api.get(`/budget?id=${budgetId}`);
-      if (d.error) throw new Error(d.error);
-      setBudget(d);
-    }, [budgetId]);
+    useEffect(()=>{load();},[load]);
 
-    const loadExpenses = useCallback(async () => {
-      const qs = new URLSearchParams({ budgetId, ...(category&&{category}), sortField:"date", sortOrder, skip, take:TAKE }).toString();
-      const d = await api.get(`/expenses?${qs}`);
-      if (d.error) throw new Error(d.error);
-      setExpenses(d.expenses);
-      setTotal(d.total);
-    }, [budgetId, category, sortOrder, skip]);
+    async function handleAddExpense(form){await gql(Q.CREATE_EXPENSE,{...form,amount:Number(form.amount)});load();}
+    async function handleEditExpense(form){await gql(Q.UPDATE_EXPENSE,{id:editExp._id,...form,amount:Number(form.amount)});load();}
+    async function handleDeleteExpense(){await gql(Q.DELETE_EXPENSE,{id:confirmDel._id});setConfirmDel(null);load();}
 
-    const load = useCallback(async () => {
-      setLoading(true); setError("");
-      try { await Promise.all([loadBudget(), loadExpenses()]); }
-      catch(e) { setError(e.message); }
-      finally { setLoading(false); }
-    }, [loadBudget, loadExpenses]);
-
-    useEffect(()=>{ load(); }, [load]);
-
-    async function handleAddExpense(form) {
-      const res = await api.post("/expenses", form);
-      if (res.error) throw new Error(res.error);
-      load();
-    }
-    async function handleEditExpense(form) {
-      const res = await api.put(`/expense?id=${editExp._id}`, form);
-      if (res.error) throw new Error(res.error);
-      load();
-    }
-    async function handleDeleteExpense() {
-      const res = await api.delete(`/expense?id=${confirmDel._id}`);
-      if (res.error) throw new Error(res.error);
-      setConfirmDel(null); load();
-    }
-
-    const p = budget ? pct(budget.spent, budget.totalAmount) : 0;
-    const pages = Math.ceil(total / TAKE);
-    const page  = Math.floor(skip / TAKE);
-
-    return (
-      <>
-        <div className="back-btn" onClick={onBack}>← Back to Budgets</div>
-        {error && <div className="alert alert-error">{error}</div>}
-        {loading && <div className="loading">Loading…</div>}
-
-        {budget && (
-          <div className="card">
-            <div className="card-header">
-              <div>
-                <div className="card-title" style={{fontSize:"1.2rem"}}>{budget.name}</div>
-                {budget.description && <div className="card-meta">{budget.description}</div>}
-                <div className="card-meta">Currency: {budget.currency}</div>
-              </div>
-            </div>
-            <div className="stats-row">
-              <div className="stat">
-                <div className="stat-label">Total Budget</div>
-                <div className="stat-value">{fmt(budget.totalAmount, budget.currency)}</div>
-              </div>
-              <div className="stat">
-                <div className="stat-label">Spent</div>
-                <div className="stat-value" style={{color: p>=100?"var(--danger)":"var(--text)"}}>{fmt(budget.spent, budget.currency)}</div>
-              </div>
-              <div className="stat">
-                <div className="stat-label">Remaining</div>
-                <div className="stat-value" style={{color: budget.remaining<0?"var(--danger)":"var(--success)"}}>
-                  {fmt(Math.max(0, budget.remaining), budget.currency)}
-                </div>
-              </div>
-              <div className="stat">
-                <div className="stat-label">Expenses</div>
-                <div className="stat-value">{budget.expenseCount}</div>
-              </div>
-            </div>
-            <div className="progress-wrap">
-              <div className="progress-bar">
-                <div className="progress-fill" style={{width:`${p}%`, background:progressColor(p)}} />
-              </div>
-              <div className="progress-labels">
-                <span>{p.toFixed(1)}% used</span>
-                {p>=100 && <span style={{color:"var(--danger)",fontWeight:700}}>⚠️ Over budget!</span>}
-              </div>
-            </div>
-          </div>
-        )}
-
-        {/* Expense list */}
-        <div className="card">
-          <div className="card-header">
-            <div className="card-title">Expenses</div>
-            <button className="btn btn-primary btn-sm" onClick={()=>setShowAdd(true)}>+ Add Expense</button>
-          </div>
-          <div className="toolbar" style={{marginBottom:16}}>
-            <select className="input input-sm" value={category} onChange={e=>{setCategory(e.target.value);setSkip(0);}}>
-              <option value="">All categories</option>
-              {CATEGORIES.map(c=><option key={c}>{c}</option>)}
-            </select>
-            <select className="input input-sm" value={sortOrder} onChange={e=>setSortOrder(e.target.value)}>
-              <option value="desc">↓ Newest</option>
-              <option value="asc">↑ Oldest</option>
-            </select>
-          </div>
-
-          {expenses.length === 0 && !loading && (
-            <div className="empty" style={{padding:"24px 0"}}>
-              <div className="empty-icon">🧾</div>
-              <p>No expenses yet. Add your first one!</p>
-            </div>
-          )}
-
-          {expenses.map(exp => (
-            <div key={exp._id} className="expense-row">
-              <span className="badge" style={{background: CATEGORY_COLORS[exp.category]+"22", color: CATEGORY_COLORS[exp.category]}}>
-                {exp.category}
-              </span>
-              <div className="expense-info">
-                <div className="expense-title">{exp.title}</div>
-                <div className="expense-sub">{fmtDate(exp.date)}{exp.note ? " · " + exp.note : ""}</div>
-              </div>
-              <div className="expense-amount">{budget && fmt(exp.amount, budget.currency)}</div>
-              <div className="expense-actions">
-                <button className="btn btn-ghost btn-sm" onClick={()=>setEditExp(exp)}>Edit</button>
-                <button className="btn btn-danger btn-sm" onClick={()=>setConfirmDel(exp)}>✕</button>
-              </div>
-            </div>
-          ))}
-
-          {pages > 1 && (
-            <div className="pagination" style={{marginTop:16}}>
-              <button className="btn btn-ghost btn-sm" disabled={page===0} onClick={()=>setSkip(s=>s-TAKE)}>← Prev</button>
-              <span style={{alignSelf:"center",fontSize:"0.85rem",color:"var(--muted)"}}>Page {page+1}/{pages}</span>
-              <button className="btn btn-ghost btn-sm" disabled={page>=pages-1} onClick={()=>setSkip(s=>s+TAKE)}>Next →</button>
-            </div>
-          )}
+    const p=budget?pct(budget.spent,budget.totalAmount):0;
+    const pages=Math.ceil(total/TAKE); const page=Math.floor(skip/TAKE);
+    return(<>
+      <div className="back-btn" onClick={onBack}>← Back to Budgets</div>
+      {error&&<div className="alert alert-error">{error}</div>}
+      {loading&&<div className="loading">Loading…</div>}
+      {budget&&<div className="card">
+        <div className="card-header">
+          <div><div className="card-title" style={{fontSize:"1.2rem"}}>{budget.name}</div>{budget.description&&<div className="card-meta">{budget.description}</div>}<div className="card-meta">Currency: {budget.currency}</div></div>
         </div>
-
-        {showAdd && (
-          <Modal title="Add Expense" onClose={()=>setShowAdd(false)}>
-            <ExpenseForm budgetId={budgetId} onSave={handleAddExpense} onClose={()=>setShowAdd(false)} />
-          </Modal>
-        )}
-        {editExp && (
-          <Modal title="Edit Expense" onClose={()=>setEditExp(null)}>
-            <ExpenseForm budgetId={budgetId} initial={editExp} onSave={handleEditExpense} onClose={()=>setEditExp(null)} />
-          </Modal>
-        )}
-        {confirmDel && (
-          <Modal title="Delete Expense?" onClose={()=>setConfirmDel(null)}>
-            <p style={{marginBottom:16,color:"var(--muted)"}}>Delete <strong>{confirmDel.title}</strong>?</p>
-            <div className="modal-actions">
-              <button className="btn btn-ghost" onClick={()=>setConfirmDel(null)}>Cancel</button>
-              <button className="btn btn-danger" onClick={handleDeleteExpense}>Yes, Delete</button>
+        <div className="stats-row">
+          <div className="stat"><div className="stat-label">Total Budget</div><div className="stat-value">{fmt(budget.totalAmount,budget.currency)}</div></div>
+          <div className="stat"><div className="stat-label">Spent</div><div className="stat-value" style={{color:p>=100?"var(--danger)":"var(--text)"}}>{fmt(budget.spent,budget.currency)}</div></div>
+          <div className="stat"><div className="stat-label">Remaining</div><div className="stat-value" style={{color:budget.remaining<0?"var(--danger)":"var(--success)"}}>{fmt(Math.max(0,budget.remaining),budget.currency)}</div></div>
+          <div className="stat"><div className="stat-label">Expenses</div><div className="stat-value">{budget.expenseCount}</div></div>
+        </div>
+        <div className="progress-bar"><div className="progress-fill" style={{width:`${p}%`,background:progressColor(p)}}/></div>
+        <div className="progress-labels"><span>{p.toFixed(1)}% used</span>{p>=100&&<span style={{color:"var(--danger)",fontWeight:700}}>⚠️ Over budget!</span>}</div>
+      </div>}
+      <div className="card">
+        <div className="card-header"><div className="card-title">Expenses</div><button className="btn btn-primary btn-sm" onClick={()=>setShowAdd(true)}>+ Add Expense</button></div>
+        <div className="toolbar" style={{marginBottom:16}}>
+          <select className="input input-sm" value={category} onChange={e=>{setCategory(e.target.value);setSkip(0);}}><option value="">All categories</option>{CATEGORIES.map(c=><option key={c}>{c}</option>)}</select>
+          <select className="input input-sm" value={sortOrder} onChange={e=>setSortOrder(e.target.value)}><option value="desc">↓ Newest</option><option value="asc">↑ Oldest</option></select>
+        </div>
+        {expenses.length===0&&!loading&&<div className="empty" style={{padding:"24px 0"}}><div className="empty-icon">🧾</div><p>No expenses yet.</p></div>}
+        {expenses.map(exp=>(
+          <div key={exp._id} className="expense-row">
+            <span className="badge" style={{background:CATEGORY_COLORS[exp.category]+"22",color:CATEGORY_COLORS[exp.category]}}>{exp.category}</span>
+            <div className="expense-info"><div className="expense-title">{exp.title}</div><div className="expense-sub">{fmtDate(exp.date)}{exp.note?" · "+exp.note:""}</div></div>
+            <div className="expense-amount">{budget&&fmt(exp.amount,budget.currency)}</div>
+            <div className="expense-actions">
+              <button className="btn btn-ghost btn-sm" onClick={()=>setEditExp(exp)}>Edit</button>
+              <button className="btn btn-danger btn-sm" onClick={()=>setConfirmDel(exp)}>✕</button>
             </div>
-          </Modal>
-        )}
-      </>
-    );
+          </div>
+        ))}
+        {pages>1&&<div className="pagination" style={{marginTop:16}}>
+          <button className="btn btn-ghost btn-sm" disabled={page===0} onClick={()=>setSkip(s=>s-TAKE)}>← Prev</button>
+          <span style={{alignSelf:"center",fontSize:"0.85rem",color:"var(--muted)"}}>Page {page+1}/{pages}</span>
+          <button className="btn btn-ghost btn-sm" disabled={page>=pages-1} onClick={()=>setSkip(s=>s+TAKE)}>Next →</button>
+        </div>}
+      </div>
+      {showAdd&&<Modal title="Add Expense" onClose={()=>setShowAdd(false)}><ExpenseForm budgetId={budgetId} onSave={handleAddExpense} onClose={()=>setShowAdd(false)}/></Modal>}
+      {editExp&&<Modal title="Edit Expense" onClose={()=>setEditExp(null)}><ExpenseForm budgetId={budgetId} initial={editExp} onSave={handleEditExpense} onClose={()=>setEditExp(null)}/></Modal>}
+      {confirmDel&&<Modal title="Delete Expense?" onClose={()=>setConfirmDel(null)}>
+        <p style={{marginBottom:16,color:"var(--muted)"}}>Delete <strong>{confirmDel.title}</strong>?</p>
+        <div className="modal-actions"><button className="btn btn-ghost" onClick={()=>setConfirmDel(null)}>Cancel</button><button className="btn btn-danger" onClick={handleDeleteExpense}>Yes, Delete</button></div>
+      </Modal>}
+    </>);
   }
 
-  // ── App root ──────────────────────────────────────────────────────────────
   function App() {
-    const [view, setView]         = useState("list");   // "list" | "detail"
-    const [budgetId, setBudgetId] = useState(null);
-
-    function openBudget(id) { setBudgetId(id); setView("detail"); }
-    function goBack()       { setBudgetId(null); setView("list"); }
-
-    return (
-      <>
-        <header>
-          <h1>💰 Budget Planner</h1>
-          {view === "detail" && (
-            <button className="btn btn-ghost btn-sm" onClick={goBack}>← All Budgets</button>
-          )}
-        </header>
-        <div className="container">
-          {view === "list"   && <BudgetListPage   onOpenBudget={openBudget} />}
-          {view === "detail" && <BudgetDetailPage budgetId={budgetId} onBack={goBack} />}
-        </div>
-      </>
-    );
+    const [view,setView]=useState("list"); const [budgetId,setBudgetId]=useState(null);
+    return(<>
+      <header>
+        <h1>💰 Budget Planner <span className="gql-badge">GraphQL</span></h1>
+        {view==="detail"&&<button className="btn btn-ghost btn-sm" onClick={()=>{setBudgetId(null);setView("list");}}>← All Budgets</button>}
+      </header>
+      <div className="container">
+        {view==="list"&&<BudgetListPage onOpenBudget={id=>{setBudgetId(id);setView("detail");}}/>}
+        {view==="detail"&&<BudgetDetailPage budgetId={budgetId} onBack={()=>{setBudgetId(null);setView("list");}}/>}
+      </div>
+    </>);
   }
 
-  ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+  ReactDOM.createRoot(document.getElementById("root")).render(<App/>);
 </script>
 </body>
 </html>
