@@ -1,0 +1,7 @@
+[build]
+  command = "npm install"
+  publish = "public"
+  functions = "functions"
+
+[dev]
+  port = 8888

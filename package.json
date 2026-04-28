@@ -1,0 +1,11 @@
+{
+  "name": "budget-planner",
+  "version": "1.0.0",
+  "description": "Budget Planner REST API with Netlify Functions and MongoDB",
+  "scripts": {
+    "dev": "netlify dev"
+  },
+  "dependencies": {
+    "mongodb": "^6.21.0"
+  }
+}
