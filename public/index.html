@@ -1,191 +1,132 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8"/>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Budget Planner</title>
   <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
   <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
   <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
   <style>
-    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
-    :root{
-      --bg:#f4f6fb;--surface:#fff;--surface2:#f0f2f8;--border:#e2e6f0;
-      --primary:#4f6ef7;--primary-dark:#3a57d4;--danger:#e84646;
-      --success:#22c55e;--text:#1e2130;--muted:#7a869a;
-      --radius:12px;--shadow:0 2px 12px rgba(0,0,0,0.07);
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #f4f6fb; --surface: #ffffff; --surface2: #f0f2f8; --border: #e2e6f0;
+      --primary: #4f6ef7; --primary-dark: #3a57d4; --danger: #e84646;
+      --success: #22c55e; --text: #1e2130; --muted: #7a869a;
+      --radius: 12px; --shadow: 0 2px 12px rgba(0,0,0,0.07);
     }
-    body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
-    header{background:var(--surface);border-bottom:1px solid var(--border);padding:0 32px;height:60px;display:flex;align-items:center;justify-content:space-between;box-shadow:var(--shadow);position:sticky;top:0;z-index:10}
-    header h1{font-size:1.2rem;font-weight:700;color:var(--primary);display:flex;align-items:center;gap:8px}
-    .container{max-width:900px;margin:0 auto;padding:32px 16px}
-    .btn{display:inline-flex;align-items:center;gap:6px;padding:8px 18px;border-radius:8px;border:none;cursor:pointer;font-size:.9rem;font-weight:600;transition:all .15s}
-    .btn-primary{background:var(--primary);color:#fff}.btn-primary:hover{background:var(--primary-dark)}
-    .btn-danger{background:var(--danger);color:#fff}.btn-danger:hover{background:#c73333}
-    .btn-ghost{background:transparent;color:var(--primary);border:1.5px solid var(--primary)}.btn-ghost:hover{background:var(--primary);color:#fff}
-    .btn-sm{padding:5px 12px;font-size:.8rem}.btn:disabled{opacity:.5;cursor:not-allowed}
-    .card{background:var(--surface);border-radius:var(--radius);border:1px solid var(--border);box-shadow:var(--shadow);padding:24px;margin-bottom:16px}
-    .card-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:16px}
-    .card-title{font-size:1.05rem;font-weight:700}.card-meta{font-size:.8rem;color:var(--muted);margin-top:4px}
-    .progress-bar{height:8px;background:var(--surface2);border-radius:99px;overflow:hidden;margin:12px 0 4px}
-    .progress-fill{height:100%;border-radius:99px;transition:width .4s}
-    .progress-labels{display:flex;justify-content:space-between;font-size:.78rem;color:var(--muted)}
-    .stats-row{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:8px}
-    .stat{flex:1;min-width:120px;background:var(--surface2);border-radius:8px;padding:12px 16px}
-    .stat-label{font-size:.75rem;color:var(--muted);margin-bottom:4px}.stat-value{font-size:1.25rem;font-weight:700}
-    .badge{display:inline-block;padding:2px 10px;border-radius:99px;font-size:.74rem;font-weight:600}
-    .toolbar{display:flex;gap:10px;margin-bottom:24px;flex-wrap:wrap;align-items:center}
-    .input{padding:8px 12px;border-radius:8px;border:1.5px solid var(--border);background:var(--surface);font-size:.9rem;color:var(--text);outline:none;transition:border .15s}
-    .input:focus{border-color:var(--primary)}.input-sm{padding:5px 10px;font-size:.85rem}select.input{cursor:pointer}
-    .expense-row{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--border)}
-    .expense-row:last-child{border-bottom:none}
-    .expense-info{flex:1}.expense-title{font-weight:600;font-size:.92rem}.expense-sub{font-size:.78rem;color:var(--muted);margin-top:2px}
-    .expense-amount{font-weight:700;font-size:1rem;white-space:nowrap}.expense-actions{display:flex;gap:6px}
-    .overlay{position:fixed;inset:0;background:rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;z-index:100;padding:16px}
-    .modal{background:var(--surface);border-radius:var(--radius);padding:28px;width:100%;max-width:440px;box-shadow:0 8px 40px rgba(0,0,0,.18)}
-    .modal h2{font-size:1.1rem;margin-bottom:20px}
-    .form-group{margin-bottom:14px}
-    .form-group label{display:block;font-size:.82rem;font-weight:600;color:var(--muted);margin-bottom:5px;text-transform:uppercase;letter-spacing:.04em}
-    .form-group .input{width:100%}.form-row{display:flex;gap:10px}.form-row .form-group{flex:1}
-    .modal-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:20px}
-    .back-btn{display:inline-flex;align-items:center;gap:6px;color:var(--muted);font-size:.9rem;cursor:pointer;margin-bottom:24px;font-weight:600}
-    .back-btn:hover{color:var(--primary)}
-    .alert{padding:12px 16px;border-radius:8px;font-size:.87rem;margin-bottom:16px}
-    .alert-error{background:#fef2f2;color:#b91c1c;border:1px solid #fecaca}
-    .alert-success{background:#f0fdf4;color:#15803d;border:1px solid #bbf7d0}
-    .empty{text-align:center;padding:48px 16px;color:var(--muted)}.empty-icon{font-size:2.5rem;margin-bottom:10px}
-    .loading{text-align:center;padding:40px;color:var(--muted)}
-    .pagination{display:flex;gap:8px;justify-content:center;margin-top:24px}
-    .gql-badge{font-size:.68rem;background:#e040fb22;color:#9c27b0;border:1px solid #ce93d8;border-radius:99px;padding:2px 8px;font-weight:700}
-    /* Auth page */
-    .auth-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;background:var(--bg)}
-    .auth-card{background:var(--surface);border-radius:var(--radius);box-shadow:var(--shadow);padding:40px;width:100%;max-width:400px;border:1px solid var(--border)}
-    .auth-card h2{font-size:1.4rem;font-weight:700;color:var(--primary);margin-bottom:8px;text-align:center}
-    .auth-card p{color:var(--muted);text-align:center;margin-bottom:28px;font-size:.9rem}
-    .auth-tabs{display:flex;gap:0;margin-bottom:28px;border-radius:8px;overflow:hidden;border:1.5px solid var(--border)}
-    .auth-tab{flex:1;padding:9px;text-align:center;cursor:pointer;font-weight:600;font-size:.9rem;background:var(--surface2);color:var(--muted);transition:all .15s;border:none}
-    .auth-tab.active{background:var(--primary);color:#fff}
-    .user-info{display:flex;align-items:center;gap:12px}
-    .user-info span{font-size:.88rem;color:var(--muted)}
-    .user-info strong{color:var(--text)}
+    body { font-family: 'Segoe UI', system-ui, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+    header { background: var(--surface); border-bottom: 1px solid var(--border); padding: 0 32px; height: 60px; display: flex; align-items: center; justify-content: space-between; box-shadow: var(--shadow); position: sticky; top: 0; z-index: 10; }
+    header h1 { font-size: 1.2rem; font-weight: 700; color: var(--primary); display: flex; align-items: center; gap: 8px; }
+    .container { max-width: 900px; margin: 0 auto; padding: 32px 16px; }
+    .btn { display: inline-flex; align-items: center; gap: 6px; padding: 8px 18px; border-radius: 8px; border: none; cursor: pointer; font-size: 0.9rem; font-weight: 600; transition: all 0.15s; }
+    .btn-primary { background: var(--primary); color: #fff; } .btn-primary:hover { background: var(--primary-dark); }
+    .btn-danger { background: var(--danger); color: #fff; } .btn-danger:hover { background: #c73333; }
+    .btn-ghost { background: transparent; color: var(--primary); border: 1.5px solid var(--primary); } .btn-ghost:hover { background: var(--primary); color: #fff; }
+    .btn-sm { padding: 5px 12px; font-size: 0.8rem; } .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .card { background: var(--surface); border-radius: var(--radius); border: 1px solid var(--border); box-shadow: var(--shadow); padding: 24px; margin-bottom: 16px; }
+    .card-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 16px; }
+    .card-title { font-size: 1.05rem; font-weight: 700; } .card-meta { font-size: 0.8rem; color: var(--muted); margin-top: 4px; }
+    .progress-bar { height: 8px; background: var(--surface2); border-radius: 99px; overflow: hidden; margin: 12px 0 4px; }
+    .progress-fill { height: 100%; border-radius: 99px; transition: width 0.4s; }
+    .progress-labels { display: flex; justify-content: space-between; font-size: 0.78rem; color: var(--muted); }
+    .stats-row { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 8px; }
+    .stat { flex: 1; min-width: 120px; background: var(--surface2); border-radius: 8px; padding: 12px 16px; }
+    .stat-label { font-size: 0.75rem; color: var(--muted); margin-bottom: 4px; } .stat-value { font-size: 1.25rem; font-weight: 700; }
+    .badge { display: inline-block; padding: 2px 10px; border-radius: 99px; font-size: 0.74rem; font-weight: 600; }
+    .toolbar { display: flex; gap: 10px; margin-bottom: 24px; flex-wrap: wrap; align-items: center; }
+    .input { padding: 8px 12px; border-radius: 8px; border: 1.5px solid var(--border); background: var(--surface); font-size: 0.9rem; color: var(--text); outline: none; transition: border 0.15s; }
+    .input:focus { border-color: var(--primary); } .input-sm { padding: 5px 10px; font-size: 0.85rem; } select.input { cursor: pointer; }
+    .expense-row { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--border); }
+    .expense-row:last-child { border-bottom: none; }
+    .expense-info { flex: 1; } .expense-title { font-weight: 600; font-size: 0.92rem; } .expense-sub { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
+    .expense-amount { font-weight: 700; font-size: 1rem; white-space: nowrap; } .expense-actions { display: flex; gap: 6px; }
+    .overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.4); display: flex; align-items: center; justify-content: center; z-index: 100; padding: 16px; }
+    .modal { background: var(--surface); border-radius: var(--radius); padding: 28px; width: 100%; max-width: 440px; box-shadow: 0 8px 40px rgba(0,0,0,0.18); }
+    .modal h2 { font-size: 1.1rem; margin-bottom: 20px; }
+    .form-group { margin-bottom: 14px; } .form-group label { display: block; font-size: 0.82rem; font-weight: 600; color: var(--muted); margin-bottom: 5px; text-transform: uppercase; letter-spacing: 0.04em; }
+    .form-group .input { width: 100%; } .form-row { display: flex; gap: 10px; } .form-row .form-group { flex: 1; }
+    .modal-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 20px; }
+    .back-btn { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); font-size: 0.9rem; cursor: pointer; margin-bottom: 24px; font-weight: 600; }
+    .back-btn:hover { color: var(--primary); }
+    .alert { padding: 12px 16px; border-radius: 8px; font-size: 0.87rem; margin-bottom: 16px; }
+    .alert-error { background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; }
+    .empty { text-align: center; padding: 48px 16px; color: var(--muted); } .empty-icon { font-size: 2.5rem; margin-bottom: 10px; }
+    .loading { text-align: center; padding: 40px; color: var(--muted); }
+    .pagination { display: flex; gap: 8px; justify-content: center; margin-top: 24px; }
+    .gql-badge { font-size: 0.68rem; background: #e040fb22; color: #9c27b0; border: 1px solid #ce93d8; border-radius: 99px; padding: 2px 8px; font-weight: 700; }
   </style>
 </head>
 <body>
 <div id="root"></div>
 <script type="text/babel">
-  const GQL_URL = window.location.hostname==="localhost"
+  // ── GraphQL endpoint (update after Netlify deploy) ────────────────────────
+  const GQL_URL = window.location.hostname === "localhost"
     ? "http://localhost:8888/.netlify/functions/graphql"
     : "https://YOUR-NETLIFY-APP.netlify.app/.netlify/functions/graphql";
-  const API_BASE = window.location.hostname==="localhost"
-    ? "http://localhost:8888/.netlify/functions"
-    : "https://YOUR-NETLIFY-APP.netlify.app/.netlify/functions";
 
-  // ── Token storage ─────────────────────────────────────────────────────────
-  function getToken()         { return sessionStorage.getItem("bp_token"); }
-  function getUsername()      { return sessionStorage.getItem("bp_user"); }
-  function saveAuth(t,u)      { sessionStorage.setItem("bp_token",t); sessionStorage.setItem("bp_user",u); }
-  function clearAuth()        { sessionStorage.removeItem("bp_token"); sessionStorage.removeItem("bp_user"); }
-
-  // ── GraphQL client (attaches Bearer token) ────────────────────────────────
-  async function gql(query, variables={}) {
-    const headers = { "Content-Type":"application/json" };
-    const token = getToken();
-    if (token) headers["Authorization"] = `Bearer ${token}`;
-    const res = await fetch(GQL_URL, { method:"POST", headers, body:JSON.stringify({query,variables}) });
+  // ── GraphQL fetch helper ──────────────────────────────────────────────────
+  async function gql(query, variables = {}) {
+    const res = await fetch(GQL_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ query, variables }),
+    });
     const json = await res.json();
-    if (json.errors) throw new Error(json.errors.map(e=>e.message).join(", "));
+    if (json.errors) throw new Error(json.errors.map(e => e.message).join(", "));
     return json.data;
   }
 
-  // ── REST client for login/register ────────────────────────────────────────
-  async function api(path, method="GET", body=null) {
-    const headers = { "Content-Type":"application/json" };
-    const token = getToken();
-    if (token) headers["Authorization"] = `Bearer ${token}`;
-    const res = await fetch(`${API_BASE}${path}`, { method, headers, body: body ? JSON.stringify(body) : undefined });
-    return res.json();
-  }
-
-  // ── Queries ───────────────────────────────────────────────────────────────
+  // ── Queries & Mutations ───────────────────────────────────────────────────
   const Q = {
-    BUDGETS:`query($search:String,$sortField:String,$sortOrder:String,$skip:Int,$take:Int){budgets(search:$search,sortField:$sortField,sortOrder:$sortOrder,skip:$skip,take:$take){total budgets{_id name description totalAmount currency}}}`,
-    BUDGET:`query($id:ID!){budget(id:$id){_id name description totalAmount currency spent remaining expenseCount}}`,
-    EXPENSES:`query($budgetId:ID,$category:String,$sortOrder:String,$skip:Int,$take:Int){expenses(budgetId:$budgetId,category:$category,sortField:"date",sortOrder:$sortOrder,skip:$skip,take:$take){total expenses{_id title amount category date note budgetId}}}`,
-    CREATE_BUDGET:`mutation($name:String!,$description:String,$totalAmount:Float!,$currency:String){createBudget(name:$name,description:$description,totalAmount:$totalAmount,currency:$currency){_id}}`,
-    UPDATE_BUDGET:`mutation($id:ID!,$name:String,$description:String,$totalAmount:Float,$currency:String){updateBudget(id:$id,name:$name,description:$description,totalAmount:$totalAmount,currency:$currency){_id}}`,
-    DELETE_BUDGET:`mutation($id:ID!){deleteBudget(id:$id)}`,
-    CREATE_EXPENSE:`mutation($budgetId:ID!,$title:String!,$amount:Float!,$category:String,$date:String,$note:String){createExpense(budgetId:$budgetId,title:$title,amount:$amount,category:$category,date:$date,note:$note){_id}}`,
-    UPDATE_EXPENSE:`mutation($id:ID!,$title:String,$amount:Float,$category:String,$date:String,$note:String){updateExpense(id:$id,title:$title,amount:$amount,category:$category,date:$date,note:$note){_id}}`,
-    DELETE_EXPENSE:`mutation($id:ID!){deleteExpense(id:$id)}`,
+    BUDGETS: `query GetBudgets($search:String,$sortField:String,$sortOrder:String,$skip:Int,$take:Int){
+      budgets(search:$search,sortField:$sortField,sortOrder:$sortOrder,skip:$skip,take:$take){
+        total budgets{_id name description totalAmount currency}}}`,
+
+    BUDGET: `query GetBudget($id:ID!){
+      budget(id:$id){_id name description totalAmount currency spent remaining expenseCount}}`,
+
+    EXPENSES: `query GetExpenses($budgetId:ID,$category:String,$sortOrder:String,$skip:Int,$take:Int){
+      expenses(budgetId:$budgetId,category:$category,sortField:"date",sortOrder:$sortOrder,skip:$skip,take:$take){
+        total expenses{_id title amount category date note budgetId}}}`,
+
+    CREATE_BUDGET: `mutation($name:String!,$description:String,$totalAmount:Float!,$currency:String){
+      createBudget(name:$name,description:$description,totalAmount:$totalAmount,currency:$currency){_id}}`,
+
+    UPDATE_BUDGET: `mutation($id:ID!,$name:String,$description:String,$totalAmount:Float,$currency:String){
+      updateBudget(id:$id,name:$name,description:$description,totalAmount:$totalAmount,currency:$currency){_id}}`,
+
+    DELETE_BUDGET: `mutation($id:ID!){deleteBudget(id:$id)}`,
+
+    CREATE_EXPENSE: `mutation($budgetId:ID!,$title:String!,$amount:Float!,$category:String,$date:String,$note:String){
+      createExpense(budgetId:$budgetId,title:$title,amount:$amount,category:$category,date:$date,note:$note){_id}}`,
+
+    UPDATE_EXPENSE: `mutation($id:ID!,$title:String,$amount:Float,$category:String,$date:String,$note:String){
+      updateExpense(id:$id,title:$title,amount:$amount,category:$category,date:$date,note:$note){_id}}`,
+
+    DELETE_EXPENSE: `mutation($id:ID!){deleteExpense(id:$id)}`,
   };
 
-  const CATEGORY_COLORS={Food:"#f97316",Transport:"#3b82f6",Housing:"#8b5cf6",Entertainment:"#ec4899",Health:"#22c55e",Shopping:"#f59e0b",Education:"#06b6d4",Other:"#6b7280"};
-  const CATEGORIES=Object.keys(CATEGORY_COLORS);
-  const fmt=(n,cur="PLN")=>`${Number(n).toFixed(2)} ${cur}`;
-  const pct=(s,t)=>t>0?Math.min(100,(s/t)*100):0;
-  const progressColor=p=>p>=100?"#e84646":p>=75?"#f59e0b":"#22c55e";
-  const fmtDate=d=>d?new Date(d).toLocaleDateString("en-GB"):"";
-  const {useState,useEffect,useCallback}=React;
+  // ── Helpers ───────────────────────────────────────────────────────────────
+  const CATEGORY_COLORS = { Food:"#f97316",Transport:"#3b82f6",Housing:"#8b5cf6",Entertainment:"#ec4899",Health:"#22c55e",Shopping:"#f59e0b",Education:"#06b6d4",Other:"#6b7280" };
+  const CATEGORIES = Object.keys(CATEGORY_COLORS);
+  const fmt = (n, cur="PLN") => `${Number(n).toFixed(2)} ${cur}`;
+  const pct = (s, t) => t > 0 ? Math.min(100,(s/t)*100) : 0;
+  const progressColor = p => p>=100?"#e84646":p>=75?"#f59e0b":"#22c55e";
+  const fmtDate = d => d ? new Date(d).toLocaleDateString("en-GB") : "";
+  const { useState, useEffect, useCallback } = React;
 
-  // ── Auth Page ─────────────────────────────────────────────────────────────
-  function AuthPage({onLogin}) {
-    const [tab,setTab]=useState("login");
-    const [form,setForm]=useState({username:"",password:""});
-    const [loading,setLoading]=useState(false);
-    const [err,setErr]=useState("");
-    const set=(k,v)=>setForm(f=>({...f,[k]:v}));
-
-    async function handleSubmit() {
-      setLoading(true);setErr("");
-      try {
-        const endpoint = tab==="login" ? "/login" : "/register";
-        const res = await api(endpoint,"POST",form);
-        if (res.error) throw new Error(res.error);
-        saveAuth(res.token, res.username);
-        onLogin();
-      } catch(e){ setErr(e.message); }
-      finally{ setLoading(false); }
-    }
-
-    return(
-      <div className="auth-wrap">
-        <div className="auth-card">
-          <h2>💰 Budget Planner</h2>
-          <p>Track your spending, stay on budget.</p>
-          <div className="auth-tabs">
-            <button className={`auth-tab${tab==="login"?" active":""}`} onClick={()=>{setTab("login");setErr("");}}>Login</button>
-            <button className={`auth-tab${tab==="register"?" active":""}`} onClick={()=>{setTab("register");setErr("");}}>Register</button>
-          </div>
-          {err&&<div className="alert alert-error">{err}</div>}
-          <div className="form-group">
-            <label>Username</label>
-            <input className="input" value={form.username} onChange={e=>set("username",e.target.value)} placeholder="your-username"
-              onKeyDown={e=>e.key==="Enter"&&handleSubmit()}/>
-          </div>
-          <div className="form-group">
-            <label>Password</label>
-            <input className="input" type="password" value={form.password} onChange={e=>set("password",e.target.value)} placeholder="••••••••"
-              onKeyDown={e=>e.key==="Enter"&&handleSubmit()}/>
-          </div>
-          <button className="btn btn-primary" style={{width:"100%",justifyContent:"center",marginTop:8}} onClick={handleSubmit} disabled={loading}>
-            {loading?"Please wait…": tab==="login"?"Login":"Create Account"}
-          </button>
-        </div>
+  function Modal({ title, onClose, children }) {
+    return (
+      <div className="overlay" onClick={e=>e.target===e.currentTarget&&onClose()}>
+        <div className="modal"><h2>{title}</h2>{children}</div>
       </div>
     );
   }
 
-  // ── Modal ─────────────────────────────────────────────────────────────────
-  function Modal({title,onClose,children}){
-    return(<div className="overlay" onClick={e=>e.target===e.currentTarget&&onClose()}>
-      <div className="modal"><h2>{title}</h2>{children}</div>
-    </div>);
-  }
-
-  // ── Budget Form ───────────────────────────────────────────────────────────
-  function BudgetForm({initial={},onSave,onClose}){
-    const [form,setForm]=useState({name:initial.name||"",description:initial.description||"",totalAmount:initial.totalAmount??"",currency:initial.currency||"PLN"});
-    const [saving,setSaving]=useState(false);const [err,setErr]=useState("");
+  function BudgetForm({ initial={}, onSave, onClose }) {
+    const [form, setForm] = useState({ name:initial.name||"", description:initial.description||"", totalAmount:initial.totalAmount??"", currency:initial.currency||"PLN" });
+    const [saving,setSaving]=useState(false); const [err,setErr]=useState("");
     const set=(k,v)=>setForm(f=>({...f,[k]:v}));
     async function handleSave(){setSaving(true);setErr("");try{await onSave(form);onClose();}catch(e){setErr(e.message);}finally{setSaving(false);}}
     return(<>
@@ -200,11 +141,10 @@
     </>);
   }
 
-  // ── Expense Form ──────────────────────────────────────────────────────────
-  function ExpenseForm({budgetId,initial={},onSave,onClose}){
+  function ExpenseForm({ budgetId, initial={}, onSave, onClose }) {
     const today=new Date().toISOString().slice(0,10);
     const [form,setForm]=useState({title:initial.title||"",amount:initial.amount??"",category:initial.category||"Other",date:initial.date?new Date(initial.date).toISOString().slice(0,10):today,note:initial.note||""});
-    const [saving,setSaving]=useState(false);const [err,setErr]=useState("");
+    const [saving,setSaving]=useState(false); const [err,setErr]=useState("");
     const set=(k,v)=>setForm(f=>({...f,[k]:v}));
     async function handleSave(){setSaving(true);setErr("");try{await onSave({...form,budgetId});onClose();}catch(e){setErr(e.message);}finally{setSaving(false);}}
     return(<>
@@ -220,8 +160,7 @@
     </>);
   }
 
-  // ── Budget Card ───────────────────────────────────────────────────────────
-  function BudgetCard({budget,onOpen,onEdit,onDelete}){
+  function BudgetCard({ budget, onOpen, onEdit, onDelete }) {
     const p=pct(budget.spent||0,budget.totalAmount);
     return(
       <div className="card" style={{cursor:"pointer"}} onClick={()=>onOpen(budget._id)}>
@@ -234,19 +173,18 @@
         </div>
         <div className="progress-bar"><div className="progress-fill" style={{width:`${p}%`,background:progressColor(p)}}/></div>
         <div className="progress-labels"><span>Spent: {fmt(budget.spent||0,budget.currency)}</span><span>Total: {fmt(budget.totalAmount,budget.currency)}</span></div>
-        <div style={{fontSize:".8rem",color:p>=100?"var(--danger)":"var(--muted)",marginTop:6,fontWeight:600}}>
+        <div style={{fontSize:"0.8rem",color:p>=100?"var(--danger)":"var(--muted)",marginTop:6,fontWeight:600}}>
           {p>=100?"⚠️ Over budget!":fmt(budget.totalAmount-(budget.spent||0),budget.currency)+" remaining"}
         </div>
       </div>
     );
   }
 
-  // ── Budget List Page ──────────────────────────────────────────────────────
-  function BudgetListPage({onOpenBudget}){
-    const [budgets,setBudgets]=useState([]);const [total,setTotal]=useState(0);
-    const [loading,setLoading]=useState(true);const [error,setError]=useState("");
-    const [search,setSearch]=useState("");const [sortField,setSortField]=useState("createdAt");const [sortOrder,setSortOrder]=useState("desc");const [skip,setSkip]=useState(0);
-    const [showCreate,setShowCreate]=useState(false);const [editBudget,setEditBudget]=useState(null);const [confirmDel,setConfirmDel]=useState(null);
+  function BudgetListPage({ onOpenBudget }) {
+    const [budgets,setBudgets]=useState([]); const [total,setTotal]=useState(0);
+    const [loading,setLoading]=useState(true); const [error,setError]=useState("");
+    const [search,setSearch]=useState(""); const [sortField,setSortField]=useState("createdAt"); const [sortOrder,setSortOrder]=useState("desc"); const [skip,setSkip]=useState(0);
+    const [showCreate,setShowCreate]=useState(false); const [editBudget,setEditBudget]=useState(null); const [confirmDel,setConfirmDel]=useState(null);
     const TAKE=10;
 
     const load=useCallback(async()=>{
@@ -267,7 +205,7 @@
     async function handleEdit(form){await gql(Q.UPDATE_BUDGET,{id:editBudget._id,...form,totalAmount:Number(form.totalAmount)});load();}
     async function handleDelete(){await gql(Q.DELETE_BUDGET,{id:confirmDel._id});setConfirmDel(null);load();}
 
-    const pages=Math.ceil(total/TAKE);const page=Math.floor(skip/TAKE);
+    const pages=Math.ceil(total/TAKE); const page=Math.floor(skip/TAKE);
     return(<>
       <div className="toolbar">
         <input className="input" style={{flex:1,minWidth:180}} placeholder="🔍 Search budgets…" value={search} onChange={e=>{setSearch(e.target.value);setSkip(0);}}/>
@@ -281,7 +219,7 @@
       {budgets.map(b=><BudgetCard key={b._id} budget={b} onOpen={onOpenBudget} onEdit={b=>setEditBudget(b)} onDelete={b=>setConfirmDel(b)}/>)}
       {pages>1&&<div className="pagination">
         <button className="btn btn-ghost btn-sm" disabled={page===0} onClick={()=>setSkip(s=>s-TAKE)}>← Prev</button>
-        <span style={{alignSelf:"center",fontSize:".85rem",color:"var(--muted)"}}>Page {page+1}/{pages}</span>
+        <span style={{alignSelf:"center",fontSize:"0.85rem",color:"var(--muted)"}}>Page {page+1}/{pages}</span>
         <button className="btn btn-ghost btn-sm" disabled={page>=pages-1} onClick={()=>setSkip(s=>s+TAKE)}>Next →</button>
       </div>}
       {showCreate&&<Modal title="New Budget" onClose={()=>setShowCreate(false)}><BudgetForm onSave={handleCreate} onClose={()=>setShowCreate(false)}/></Modal>}
@@ -293,12 +231,11 @@
     </>);
   }
 
-  // ── Budget Detail Page ────────────────────────────────────────────────────
-  function BudgetDetailPage({budgetId,onBack}){
-    const [budget,setBudget]=useState(null);const [expenses,setExpenses]=useState([]);const [total,setTotal]=useState(0);
-    const [loading,setLoading]=useState(true);const [error,setError]=useState("");
-    const [category,setCategory]=useState("");const [sortOrder,setSortOrder]=useState("desc");const [skip,setSkip]=useState(0);
-    const [showAdd,setShowAdd]=useState(false);const [editExp,setEditExp]=useState(null);const [confirmDel,setConfirmDel]=useState(null);
+  function BudgetDetailPage({ budgetId, onBack }) {
+    const [budget,setBudget]=useState(null); const [expenses,setExpenses]=useState([]); const [total,setTotal]=useState(0);
+    const [loading,setLoading]=useState(true); const [error,setError]=useState("");
+    const [category,setCategory]=useState(""); const [sortOrder,setSortOrder]=useState("desc"); const [skip,setSkip]=useState(0);
+    const [showAdd,setShowAdd]=useState(false); const [editExp,setEditExp]=useState(null); const [confirmDel,setConfirmDel]=useState(null);
     const TAKE=15;
 
     const load=useCallback(async()=>{
@@ -319,7 +256,7 @@
     async function handleDeleteExpense(){await gql(Q.DELETE_EXPENSE,{id:confirmDel._id});setConfirmDel(null);load();}
 
     const p=budget?pct(budget.spent,budget.totalAmount):0;
-    const pages=Math.ceil(total/TAKE);const page=Math.floor(skip/TAKE);
+    const pages=Math.ceil(total/TAKE); const page=Math.floor(skip/TAKE);
     return(<>
       <div className="back-btn" onClick={onBack}>← Back to Budgets</div>
       {error&&<div className="alert alert-error">{error}</div>}
@@ -357,7 +294,7 @@
         ))}
         {pages>1&&<div className="pagination" style={{marginTop:16}}>
           <button className="btn btn-ghost btn-sm" disabled={page===0} onClick={()=>setSkip(s=>s-TAKE)}>← Prev</button>
-          <span style={{alignSelf:"center",fontSize:".85rem",color:"var(--muted)"}}>Page {page+1}/{pages}</span>
+          <span style={{alignSelf:"center",fontSize:"0.85rem",color:"var(--muted)"}}>Page {page+1}/{pages}</span>
           <button className="btn btn-ghost btn-sm" disabled={page>=pages-1} onClick={()=>setSkip(s=>s+TAKE)}>Next →</button>
         </div>}
       </div>
@@ -370,23 +307,12 @@
     </>);
   }
 
-  // ── App Root ──────────────────────────────────────────────────────────────
-  function App(){
-    const [authed,setAuthed]=useState(!!getToken());
-    const [view,setView]=useState("list");
-    const [budgetId,setBudgetId]=useState(null);
-
-    function handleLogout(){ clearAuth(); setAuthed(false); setView("list"); setBudgetId(null); }
-
-    if (!authed) return <AuthPage onLogin={()=>setAuthed(true)}/>;
-
+  function App() {
+    const [view,setView]=useState("list"); const [budgetId,setBudgetId]=useState(null);
     return(<>
       <header>
         <h1>💰 Budget Planner <span className="gql-badge">GraphQL</span></h1>
-        <div className="user-info">
-          <span>Logged in as <strong>{getUsername()}</strong></span>
-          <button className="btn btn-ghost btn-sm" onClick={handleLogout}>Logout</button>
-        </div>
+        {view==="detail"&&<button className="btn btn-ghost btn-sm" onClick={()=>{setBudgetId(null);setView("list");}}>← All Budgets</button>}
       </header>
       <div className="container">
         {view==="list"&&<BudgetListPage onOpenBudget={id=>{setBudgetId(id);setView("detail");}}/>}
