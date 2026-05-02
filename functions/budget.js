@@ -1,71 +1,49 @@
 const { ObjectId } = require("mongodb");
 const connectDB = require("./db");
 const { respond, handleOptions } = require("./helpers");
-
-async function parseId(id) {
-  if (!id || !ObjectId.isValid(id)) return null;
-  return new ObjectId(id);
-}
+const { verifyToken } = require("./auth");
 
 exports.handler = async (event) => {
   if (event.httpMethod === "OPTIONS") return handleOptions();
 
   const { id } = event.queryStringParameters || {};
-  const oid = await parseId(id);
-  if (!oid) return respond(400, { error: "A valid budget id is required." });
+  if (!id || !ObjectId.isValid(id)) return respond(400, { error: "A valid budget id is required." });
+  const oid = new ObjectId(id);
+
+  // All operations on a single budget require auth
+  let decoded;
+  try { decoded = verifyToken(event); } catch (e) { return respond(e.statusCode, { error: e.message }); }
+  const userId = decoded.userId;
 
   try {
-    const budgets = await connectDB("budgets");
+    const budgets  = await connectDB("budgets");
     const expenses = await connectDB("expenses");
 
-    // ── GET /budget?id=xxx ────────────────────────────────────────────────────
+    // ── GET ───────────────────────────────────────────────────────────────────
     if (event.httpMethod === "GET") {
-      const budget = await budgets.findOne({ _id: oid });
+      const budget = await budgets.findOne({ _id: oid, userId });
       if (!budget) return respond(404, { error: "Budget not found." });
 
-      // Aggregate spending stats from child expenses
-      const stats = await expenses
-        .aggregate([
-          { $match: { budgetId: oid } },
-          {
-            $group: {
-              _id: null,
-              spent: { $sum: "$amount" },
-              count: { $sum: 1 },
-            },
-          },
-        ])
-        .toArray();
-
-      const { spent = 0, count = 0 } = stats[0] || {};
-      return respond(200, {
-        ...budget,
-        spent,
-        remaining: budget.totalAmount - spent,
-        expenseCount: count,
-      });
+      const stats = await expenses.aggregate([
+        { $match: { budgetId: oid } },
+        { $group: { _id: null, spent: { $sum: "$amount" }, count: { $sum: 1 } } },
+      ]).toArray();
+      const { spent=0, count=0 } = stats[0] || {};
+      return respond(200, { ...budget, spent, remaining: budget.totalAmount - spent, expenseCount: count });
     }
 
-    // ── PUT /budget?id=xxx ────────────────────────────────────────────────────
+    // ── PUT ───────────────────────────────────────────────────────────────────
     if (event.httpMethod === "PUT") {
       const body = JSON.parse(event.body || "{}");
       const { name, description, totalAmount, currency } = body;
-
       const updates = { updatedAt: new Date() };
-      if (name !== undefined) {
-        if (name.trim() === "") return respond(400, { error: "Name cannot be empty." });
-        updates.name = name.trim();
-      }
+      if (name !== undefined) { if (!name.trim()) return respond(400,{error:"Name cannot be empty."}); updates.name=name.trim(); }
       if (description !== undefined) updates.description = description.trim();
-      if (totalAmount !== undefined) {
-        if (isNaN(Number(totalAmount)) || Number(totalAmount) < 0)
-          return respond(400, { error: "totalAmount must be a non-negative number." });
-        updates.totalAmount = Number(totalAmount);
-      }
+      if (totalAmount !== undefined) { if (isNaN(Number(totalAmount))||Number(totalAmount)<0) return respond(400,{error:"totalAmount must be non-negative."}); updates.totalAmount=Number(totalAmount); }
       if (currency !== undefined) updates.currency = currency;
 
       const result = await budgets.findOneAndUpdate(
-        { _id: oid },
+        { _id: oid, userId },          // ← only update if owner matches
         { $set: updates },
         { returnDocument: "after" }
       );
@@ -73,12 +51,10 @@ exports.handler = async (event) => {
       return respond(200, result);
     }
 
-    // ── DELETE /budget?id=xxx ─────────────────────────────────────────────────
+    // ── DELETE ────────────────────────────────────────────────────────────────
     if (event.httpMethod === "DELETE") {
-      const result = await budgets.deleteOne({ _id: oid });
+      const result = await budgets.deleteOne({ _id: oid, userId }); // ← only delete if owner
       if (result.deletedCount === 0) return respond(404, { error: "Budget not found." });
-
-      // Cascade: remove all expenses belonging to this budget
       const { deletedCount: expensesDeleted } = await expenses.deleteMany({ budgetId: oid });
       return respond(200, { message: "Budget deleted.", expensesDeleted });
     }
